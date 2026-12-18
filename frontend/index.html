@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IronPulse Fitness | Gestão de Alunos e Fichas de Treino</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Tela inicial de Login -->
+  <section id="loginScreen" class="login-screen" aria-label="Acesso ao sistema">
+    <div class="login-card">
+      <div class="login-header">
+        <img src="IronPulseLogo.webp" alt="Logo IronPulse Fitness" class="brand-logo" />
+        <div>
+          <h1>IronPulse Fitness</h1>
+          <p class="subtitle">Acesso ao Sistema de Gestão</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <div class="form-group">
+          <label for="loginPassword">Senha de acesso</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Digite a senha..."
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <p id="loginError" class="login-error hidden" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <header class="topbar hidden" id="appTopbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="IronPulseLogo.webp" alt="Logo IronPulse Fitness" class="brand-logo" />
+        <div>
+          <h1>IronPulse Fitness</h1>
+          <p class="subtitle">Gestão de Matrículas &amp; Fichas de Treino Semanais</p>
+        </div>
+      </div>
+
+      <div class="api-status" id="apiStatusBadge" title="Status da conexão com o BackEnd">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Conectando à API...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content hidden" id="appMainContent">
+    <!-- Resumo rápido (KPIs) -->
+    <section class="stats-grid" aria-label="Resumo da academia">
+      <article class="stat-card">
+        <span class="stat-label">Total de Alunos</span>
+        <strong class="stat-value" id="statTotalAlunos">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Exercícios Cadastrados</span>
+        <strong class="stat-value text-warning" id="statTotalExercicios">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Mensalidades Ativas</span>
+        <strong class="stat-value text-success" id="statAlunosAtivos">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Mensalidades Pendentes</span>
+        <strong class="stat-value text-accent" id="statAlunosPendentes">0</strong>
+      </article>
+    </section>
+
+    <!-- Navegação por abas -->
+    <nav class="tabs" aria-label="Módulos do sistema">
+      <button type="button" class="tab-btn active" data-tab="fichas">
+        Fichas de Treino
+      </button>
+      <button type="button" class="tab-btn" data-tab="alunos">
+        Alunos &amp; Matrículas
+      </button>
+      <button type="button" class="tab-btn" data-tab="exercicios">
+        Banco de Exercícios
+      </button>
+    </nav>
+
+    <!-- ABA 1: FICHAS DE TREINO SEMANAIS -->
+    <section id="tab-fichas" class="tab-panel active">
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="fichaFormTitle">Montar Ficha de Treino</h2>
+            <span class="badge-outline">Vínculo Semanal</span>
+          </div>
+
+          <form id="fichaForm" class="form-stack">
+            <input type="hidden" id="fichaId" />
+
+            <div class="form-group">
+              <label for="fichaAluno">Aluno *</label>
+              <select id="fichaAluno" required>
+                <option value="">Selecione um aluno...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fichaDia">Dia da Semana *</label>
+              <select id="fichaDia" required>
+                <option value="Segunda-feira">Segunda-feira</option>
+                <option value="Terça-feira">Terça-feira</option>
+                <option value="Quarta-feira">Quarta-feira</option>
+                <option value="Quinta-feira">Quinta-feira</option>
+                <option value="Sexta-feira">Sexta-feira</option>
+                <option value="Sábado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fichaExercicio">Exercício *</label>
+              <select id="fichaExercicio" required>
+                <option value="">Selecione um exercício...</option>
+              </select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fichaSeries">Séries *</label>
+                <input type="number" id="fichaSeries" min="1" max="100" value="1" required />
+              </div>
+
+              <div class="form-group">
+                <label for="fichaRepeticoes">Repetições *</label>
+                <input type="text" id="fichaRepeticoes" value="" placeholder="Ex: 10-12" maxlength="20" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="fichaCarga">Carga (kg)</label>
+                <input type="number" id="fichaCarga" min="0" max="100" step="0.5" value="0" />
+              </div>
+
+              <div class="form-group">
+                <label for="fichaTempo">Tempo</label>
+                <input
+                  type="text"
+                  id="fichaTempo"
+                  maxlength="40"
+                  placeholder="Ex: 30s, 15 min, 1h"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fichaObservacoes">Observações</label>
+              <textarea  
+                id="fichaObservacoes"
+                rows="3"
+                placeholder="Ex: Descanso de 60s, foco na postura..."
+                maxlength="80"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="fichaSubmitBtn">
+                Adicionar à Ficha
+              </button>
+              <button type="button" class="btn btn-secondary hidden" id="fichaCancelBtn">
+                Cancelar Edição
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Ficha Semanal por Aluno</h2>
+            <div class="filters-inline">
+              <select id="filtroFichaAluno" aria-label="Filtrar ficha por aluno">
+                <option value="">Todos os alunos</option>
+              </select>
+              <select id="filtroFichaDia" aria-label="Filtrar ficha por dia da semana">
+                <option value="">Todos os dias</option>
+                <option value="Segunda-feira">Segunda-feira</option>
+                <option value="Terça-feira">Terça-feira</option>
+                <option value="Quarta-feira">Quarta-feira</option>
+                <option value="Quinta-feira">Quinta-feira</option>
+                <option value="Sexta-feira">Sexta-feira</option>
+                <option value="Sábado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="fichasContainer" class="fichas-list">
+            <p class="empty-state">Carregando fichas de treino...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: ALUNOS & MATRÍCULAS -->
+    <section id="tab-alunos" class="tab-panel">
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="alunoFormTitle">Cadastrar Aluno</h2>
+            <span class="badge-outline">Matrícula</span>
+          </div>
+
+          <form id="alunoForm" class="form-stack">
+            <input type="hidden" id="alunoId" />
+
+            <div class="form-group">
+              <label for="alunoNome">Nome Completo *</label>
+              <input type="text" id="alunoNome" placeholder="Ex: João da Silva" maxlength="35" required />
+            </div>
+
+            <div class="form-group">
+              <label for="alunoEmail">E-mail *</label>
+              <input type="email" id="alunoEmail" placeholder="aluno@email.com" maxlength="50" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="alunoTelefone">Telefone / WhatsApp</label>
+                <input type="text" id="alunoTelefone" placeholder="(00) 99999-9999" maxlength="20" />
+              </div>
+
+              <div class="form-group">
+                <label for="alunoStatus">Mensalidade *</label>
+                <select id="alunoStatus" required>
+                  <option value="ativa">Ativa</option>
+                  <option value="pendente">Pendente</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="alunoDataMatricula">Data da Matrícula</label>
+              <input type="date" id="alunoDataMatricula" />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="alunoSubmitBtn">
+                Salvar Aluno
+              </button>
+              <button type="button" class="btn btn-secondary hidden" id="alunoCancelBtn">
+                Cancelar Edição
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Alunos Cadastrados</h2>
+            <div class="filters-inline">
+              <input
+                type="search"
+                id="buscaAluno"
+                placeholder="Buscar por nome ou e-mail..."
+                aria-label="Buscar aluno"
+              />
+              <select id="filtroStatusAluno" aria-label="Filtrar por status da mensalidade">
+                <option value="">Todos os status</option>
+                <option value="ativa">Ativa</option>
+                <option value="pendente">Pendente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>Telefone</th>
+                  <th>Status</th>
+                  <th>Matrícula</th>
+                  <th class="text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="alunosTableBody">
+                <tr>
+                  <td colspan="5" class="empty-state">Carregando alunos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: BANCO DE EXERCÍCIOS -->
+    <section id="tab-exercicios" class="tab-panel">
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="exercicioFormTitle">Cadastrar Exercício</h2>
+            <span class="badge-outline">Catálogo</span>
+          </div>
+
+          <form id="exercicioForm" class="form-stack">
+            <input type="hidden" id="exercicioId" />
+
+            <div class="form-group">
+              <label for="exercicioNome">Nome do Exercício *</label>
+              <input type="text" id="exercicioNome" placeholder="Ex: Corrida de esteira" maxlength="40" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="exercicioGrupo">Grupo Muscular *</label>
+                <select id="exercicioGrupo" required>
+                  <option value="">Selecione...</option>
+                  <option value="Peito">Peito</option>
+                  <option value="Costas">Costas</option>
+                  <option value="Pernas">Pernas</option>
+                  <option value="Ombros">Ombros</option>
+                  <option value="Bíceps">Bíceps</option>
+                  <option value="Tríceps">Tríceps</option>
+                  <option value="Abdômen">Abdômen</option>
+                  <option value="Cardio">Cardio</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="exercicioEquipamento">Equipamento</label>
+                <input type="text" id="exercicioEquipamento" placeholder="Ex: Halteres, Polia..." maxlength="25"/>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="exercicioDescricao">Orientações de Execução</label>
+              <textarea
+                id="exercicioDescricao"
+                rows="3"
+                placeholder="Dicas de postura, respiração, amplitude..."
+                maxlength="80"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="exercicioSubmitBtn">
+                Salvar Exercício
+              </button>
+              <button type="button" class="btn btn-secondary hidden" id="exercicioCancelBtn">
+                Cancelar Edição
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Exercícios Disponíveis</h2>
+            <div class="filters-inline">
+              <select id="filtroGrupoExercicio" aria-label="Filtrar por grupo muscular">
+                <option value="">Todos os grupos</option>
+                <option value="Peito">Peito</option>
+                <option value="Costas">Costas</option>
+                <option value="Pernas">Pernas</option>
+                <option value="Ombros">Ombros</option>
+                <option value="Bíceps">Bíceps</option>
+                <option value="Tríceps">Tríceps</option>
+                <option value="Abdômen">Abdômen</option>
+                <option value="Cardio">Cardio</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Exercício</th>
+                  <th>Grupo Muscular</th>
+                  <th>Equipamento</th>
+                  <th class="text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="exerciciosTableBody">
+                <tr>
+                  <td colspan="4" class="empty-state">Carregando exercícios...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
