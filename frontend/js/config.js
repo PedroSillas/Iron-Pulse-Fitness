@@ -7,7 +7,7 @@
 // =============================================================================
 
 const LOCAL_API_URL = 'http://localhost:3000/api';
-const PRODUCTION_API_URL = 'https://ironpulse-api.onrender.com/api';
+const PRODUCTION_API_URL = 'https://iron-pulse-fitness-api.onrender.com/';
 
 const isLocalHost =
   window.location.hostname === 'localhost' ||
